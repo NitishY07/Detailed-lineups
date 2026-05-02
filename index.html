@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Football Lineup Display</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ══════════ ADMIN PANEL ══════════ -->
+<aside id="admin-panel">
+  <div class="admin-header">
+    <span>⚽</span><h1>Lineup Director</h1>
+  </div>
+
+  <!-- Formation -->
+  <section class="admin-section">
+    <label>Formation</label>
+    <div id="formationGrid" class="formation-grid"></div>
+  </section>
+
+  <!-- Home Team -->
+  <section class="admin-section">
+    <label>Home Team</label>
+    <input type="text" id="homeTeamName" value="FC ARSENAL"/>
+    <div class="color-row">
+      <div><span>Kit</span><input type="color" id="homeColor" value="#EF0107"/></div>
+      <div><span>Number</span><input type="color" id="homeAccent" value="#FFFFFF"/></div>
+    </div>
+  </section>
+
+  <!-- Away Team -->
+  <section class="admin-section">
+    <label>Away Team</label>
+    <input type="text" id="awayTeamName" value="REAL MADRID"/>
+    <div class="color-row">
+      <div><span>Kit</span><input type="color" id="awayColor" value="#003DA5"/></div>
+      <div><span>Number</span><input type="color" id="awayAccent" value="#FFFFFF"/></div>
+    </div>
+  </section>
+
+  <!-- Match Info -->
+  <section class="admin-section">
+    <label>Match Info</label>
+    <input type="text" id="matchTitle" value="UEFA CHAMPIONS LEAGUE"/>
+    <input type="text" id="matchVenue" value="Wembley Stadium · London" style="margin-top:6px"/>
+  </section>
+
+  <!-- Player Style -->
+  <section class="admin-section">
+    <label>Player Icon Style</label>
+    <div class="toggle-row">
+      <button class="tog active" data-style="jersey" id="styleJersey">Jersey</button>
+      <button class="tog" data-style="circle" id="styleCircle">Circle</button>
+      <button class="tog" data-style="photo" id="stylePhoto">Photo</button>
+    </div>
+  </section>
+
+  <!-- ★ Player Names Editor ★ -->
+  <section class="admin-section">
+    <label>✏️ Edit Players</label>
+    <!-- Team tabs -->
+    <div class="pe-tabs">
+      <button class="pe-tab active" id="peTabHome">🔴 Home</button>
+      <button class="pe-tab" id="peTabAway">🔵 Away</button>
+    </div>
+    <!-- Sub-tabs: XI / Bench -->
+    <div class="pe-subtabs">
+      <button class="pe-sub active" id="peSubXI">Starting XI</button>
+      <button class="pe-sub" id="peSubBench">Bench (Subs)</button>
+    </div>
+    <p class="pe-hint">Edit number, name &amp; position then click ▶ SHOW LINEUP</p>
+    <!-- Home XI -->
+    <div id="pe-home-xi"  class="pe-list pe-active"></div>
+    <!-- Home Bench -->
+    <div id="pe-home-sub" class="pe-list" style="display:none"></div>
+    <!-- Away XI -->
+    <div id="pe-away-xi"  class="pe-list" style="display:none"></div>
+    <!-- Away Bench -->
+    <div id="pe-away-sub" class="pe-list" style="display:none"></div>
+  </section>
+
+  <!-- Actions -->
+  <div class="admin-buttons">
+    <button id="btnAnimate" class="btn-primary">▶ SHOW LINEUP</button>
+    <button id="btnReset" class="btn-secondary">↺ RESET</button>
+    <button id="btnOverlay" class="btn-overlay">⧉ OPEN OVERLAY WINDOW</button>
+  </div>
+</aside>
+
+<!-- ══════════ GRAPHIC CANVAS ══════════ -->
+<div id="graphic-canvas">
+  <div id="bg-gradient"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Header -->
+  <div id="header-strip">
+    <div id="hdr-comp">UEFA CHAMPIONS LEAGUE</div>
+    <div id="hdr-venue">Wembley Stadium · London</div>
+  </div>
+
+  <!-- Main: sidebars + pitch -->
+  <div id="main-area">
+
+    <div id="home-sidebar" class="team-sidebar">
+      <div class="sb-badge" id="home-badge">
+        <div class="badge-ring"></div>
+        <div class="badge-face" id="home-badge-face">
+          <span id="home-initial">A</span>
+        </div>
+      </div>
+      <div class="sb-name" id="home-name">FC ARSENAL</div>
+      <div class="sb-form" id="home-form-lbl">4-3-3</div>
+      <div class="sb-roster" id="home-roster"></div>
+    </div>
+
+    <!-- THE PITCH -->
+    <div id="pitch-wrapper">
+      <svg id="pitch-svg" xmlns="http://www.w3.org/2000/svg"
+           viewBox="0 0 105 68" preserveAspectRatio="none"
+           width="100%" height="100%">
+        <!-- Markings drawn by app.js -->
+      </svg>
+      <div id="pitch-players">
+        <!-- Player nodes injected by app.js -->
+      </div>
+    </div>
+
+    <div id="away-sidebar" class="team-sidebar">
+      <div class="sb-badge" id="away-badge">
+        <div class="badge-ring"></div>
+        <div class="badge-face" id="away-badge-face">
+          <span id="away-initial">R</span>
+        </div>
+      </div>
+      <div class="sb-name" id="away-name">REAL MADRID</div>
+      <div class="sb-form" id="away-form-lbl">4-3-3</div>
+      <div class="sb-roster" id="away-roster"></div>
+    </div>
+
+  </div><!-- /main-area -->
+
+  <div id="shine"></div>
+</div>
+
+<script src="lineup-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
